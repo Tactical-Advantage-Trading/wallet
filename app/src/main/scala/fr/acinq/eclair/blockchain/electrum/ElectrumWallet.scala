@@ -147,7 +147,6 @@ class Electrum(val params: WalletParameters, val chainHash: ByteVector32, sysNam
   def spendAll(restPubKeyScript: ByteVector, strictPubKeyScriptsToAmount: Map[ByteVector, Satoshi],
                usableInUtxos: Seq[Utxo], feeRatePerKw: FeeratePerKw, sequenceFlag: Long,
                extraOutUtxos: List[TxOut] = Nil): SendAllResponse = {
-
     val strictTxOuts = for (pubKeyScript \ amount <- strictPubKeyScriptsToAmount) yield TxOut(amount, pubKeyScript)
     val restTxOut = TxOut(amount = usableInUtxos.map(_.item.value.sat).sum - strictTxOuts.map(_.amount).sum - extraOutUtxos.map(_.amount).sum, restPubKeyScript)
     val tx = Transaction(version = 2, txIn = Nil, txOut = restTxOut :: strictTxOuts.toList ::: extraOutUtxos, lockTime = params.lockTime)
@@ -192,24 +191,32 @@ class Electrum(val params: WalletParameters, val chainHash: ByteVector32, sysNam
 
   // API
 
-  // scriptToAmount is empty if we send all, empty then updated to a single item if we send to an address, already non-empty if we batch
-  def makeBatchTx(specs: Seq[WalletSpec], changeTo: WalletSpec, scriptToAmount: Map[ByteVector, Satoshi], feeRatePerKw: FeeratePerKw): GenerateTxResponse = {
-    val changeScript = changeTo.data.keys.ewt.computePublicKeyScript(changeTo.data.unusedOrRand(changeTo.data.firstUnusedChangeKeys, changeTo.data.keys.changeKeys).publicKey)
-    val tx = Transaction(version = 2, txIn = Nil, txOut = for (script \ amount <- scriptToAmount.toList) yield TxOut(amount, script), lockTime = params.lockTime)
+  // scriptToAmount is empty if we send all,
+  // already non-empty if we batch send to many addresses,
+  // empty then updated to a single item if we send to an address
+  def makeBatchTx(specs: Seq[WalletSpec], changeTo: WalletSpec, scriptToAmount: Map[ByteVector, Satoshi],
+                  feeRatePerKw: FeeratePerKw, extraOuts: List[TxOut] = Nil): GenerateTxResponse = {
+    val txOuts = for (pubKeyScript \ amount <- scriptToAmount.toList) yield TxOut(amount, pubKeyScript)
+    val changeKey = changeTo.data.unusedOrRand(changeTo.data.firstUnusedChangeKeys, changeTo.data.keys.changeKeys)
+    val changeScript = changeTo.data.keys.ewt.computePublicKeyScript(changeKey.publicKey)
+
+    val tx = Transaction(version = 2, txIn = Nil, txOut = txOuts ::: extraOuts, lockTime = params.lockTime)
     val result = completeTransaction(tx, feeRatePerKw, OPT_IN_FULL_RBF, changeScript, specs.flatMap(_.data.utxos), Nil)
     result.copy(pubKeyScriptToAmount = scriptToAmount)
   }
 
-  def makeTx(specs: Seq[WalletSpec], changeTo: WalletSpec, pubKeyScript: ByteVector, amount: Satoshi, prevScriptToAmount: Map[ByteVector, Satoshi], feeRatePerKw: FeeratePerKw): GenerateTxResponse = {
-    if (specs.map(_.data.balance).sum != prevScriptToAmount.values.sum + amount) makeBatchTx(specs, changeTo, prevScriptToAmount.updated(pubKeyScript, amount), feeRatePerKw)
-    else spendAll(pubKeyScript, prevScriptToAmount, specs.flatMap(_.data.utxos), feeRatePerKw, OPT_IN_FULL_RBF)
-  }
+  def makeTx(specs: Seq[WalletSpec], changeTo: WalletSpec, pubKeyScript: ByteVector,
+             amount: Satoshi, prevScriptToAmount: Map[ByteVector, Satoshi], feeRatePerKw: FeeratePerKw, extraOuts: List[TxOut] = Nil): GenerateTxResponse =
+    if (specs.map(_.data.balance).sum != prevScriptToAmount.values.sum + amount) makeBatchTx(specs, changeTo, prevScriptToAmount.updated(pubKeyScript, amount), feeRatePerKw, extraOuts)
+    else spendAll(pubKeyScript, prevScriptToAmount, specs.flatMap(_.data.utxos), feeRatePerKw, OPT_IN_FULL_RBF, extraOuts)
 
-  def makeCPFP(specs: Seq[WalletSpec], fromOutpoints: Set[OutPoint], pubKeyScript: ByteVector, feeRatePerKw: FeeratePerKw): GenerateTxResponse = {
-    // We might select one largest UTXO to be CPFPd but most often we will only have one anyway and we can run into fee bump issues with less usable UTXOs
-    val usableInUtxos = specs.flatMap(_.data.utxos).filter(utxo => fromOutpoints contains utxo.item.outPoint)
-    spendAll(pubKeyScript, Map.empty, usableInUtxos, feeRatePerKw, OPT_IN_FULL_RBF)
-  }
+  // Order is consensus-critical: address output must sit right after the treasury output
+  def makeSideDeposit(specs: Seq[WalletSpec], changeTo: WalletSpec, slot: Int, sideAddress: String, amount: Satoshi, feeRatePerKw: FeeratePerKw): GenerateTxResponse =
+    makeTx(specs, changeTo, SidechainDeposit treasuryScript slot, amount, Map.empty, feeRatePerKw, TxOut(Satoshi(0L), SidechainDeposit addressScript sideAddress) :: Nil)
+
+  def makeCPFP(specs: Seq[WalletSpec], fromOutpoints: Set[OutPoint], pubKeyScript: ByteVector, feeRatePerKw: FeeratePerKw): GenerateTxResponse =
+    // We might select one largest UTXO to be CPFPd but most often we will only have one anyway, and we can run into fee bump issues with less usable UTXOs
+    spendAll(pubKeyScript, Map.empty, specs.flatMap(_.data.utxos).filter(utxo => fromOutpoints contains utxo.item.outPoint), feeRatePerKw, OPT_IN_FULL_RBF)
 
   def rbfBump(specs: Seq[WalletSpec], changeTo: WalletSpec, transaction: Transaction, rate: FeeratePerKw): RBFResponse = {
     // We could have sent everything to a certain address, in which case we can deduce a higher fee from receiver
