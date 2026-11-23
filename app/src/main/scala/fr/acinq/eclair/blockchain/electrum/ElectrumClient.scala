@@ -285,11 +285,13 @@ object ElectrumClient {
   }
 
   type SideChainNum2BlockHash = (Int, ByteVector32)
+  private val bmmAcceptPrefix = ByteVector.fromValidHex("6a25d1617368")
+
   case class GetTransaction(txid: ByteVector32) extends Request
   case class GetTransactionResponse(tx: Transaction) extends Response {
     lazy val sidechainBlockHashes: Seq[SideChainNum2BlockHash] = tx.txOut.map(_.publicKeyScript).collect {
-      case bv @ ByteVector(0x6a, 0xd1, 0x61, 0x73, 0x68, sidechainNumber, _*) if bv.length == 6 + 32 =>
-        sidechainNumber.toInt -> ByteVector32(bv drop 6)
+      case bv if bv.length == 7 + 32 && bv.startsWith(bmmAcceptPrefix) => (bv(6) & 0xff) -> ByteVector32(bv drop 7)
+      // OP_RETURN OP_PUSHBYTES_37 <tag> <slot> <hash>
     }
   }
 

@@ -1,7 +1,7 @@
 package trading.tacticaladvantage.sqlite
 
 import fr.acinq.bitcoin.BlockHeader
-import fr.acinq.eclair.blockchain.electrum.SidechainHashSearch
+import fr.acinq.eclair.blockchain.electrum.{SidechainBundleSearch, SidechainHashSearch}
 import scodec.bits.ByteVector
 import spray.json._
 import trading.tacticaladvantage.MasterKeys.walletSecretCodec
@@ -21,6 +21,7 @@ object SQLiteData {
   final val LABEL_BTC_FIAT_RATES = "label-btc-fiat-rates"
   final val LABEL_ECX_FIAT_RATES = "label-ecx-fiat-rates"
   final val LABEL_ECX_SIDE_HASHES = "label-ecx-side-hashes"
+  final val LABEL_ECX_SIDE_BUNDLES = "label-ecx-side-bundles"
 
   def byteVecToString(bv: ByteVector): String = new String(bv.toArray, "UTF-8")
   type HeightAndHeader = (Int, BlockHeader)
@@ -50,6 +51,12 @@ class SQLiteData(val db: DBInterface) {
   def putSideHashes(data: SidechainHashSearch.SideChainNum2Info): Unit = put(LABEL_ECX_SIDE_HASHES, SidechainHashSearch.codec.encode(data).require.toByteArray)
 
   def tryGetSideHashes: Try[SidechainHashSearch.SideChainNum2Info] = tryGet(LABEL_ECX_SIDE_HASHES).map(raw => SidechainHashSearch.codec.decode(raw.toBitVector).require.value)
+
+  // Watched sidechain withdrawal bundles
+
+  def putSideBundles(data: SidechainBundleSearch.Bundles): Unit = put(LABEL_ECX_SIDE_BUNDLES, SidechainBundleSearch.codec.encode(data).require.toByteArray)
+
+  def tryGetSideBundles: Try[SidechainBundleSearch.Bundles] = tryGet(LABEL_ECX_SIDE_BUNDLES).map(raw => SidechainBundleSearch.codec.decode(raw.toBitVector).require.value)
 
   // Fiat rates, fee rates
 
