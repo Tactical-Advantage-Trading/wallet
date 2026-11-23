@@ -285,8 +285,10 @@ class MainActivity extends BaseActivity with MnemonicActivity with ExternalDataC
         val rbfBumpOrder = SemanticOrder(id = rbfParams.ofTxid.toHex, order = -System.currentTimeMillis)
 
         def proceedBroadcastWithoutConfirm(response: GenerateTxResponse): Unit = runAnd(alert1.dismiss) {
+          // When all funds were sent a higher fee is deduced from receiver, so sent amount would get smaller
+          val sentAmount = response match { case _: SendAllResponse => response.transferred case _ => info.sentSat }
           val desc = CoinDescription(Nil, None, currentGroup.netId, rbfBumpOrder.asSome, None, None, rbfParams.asSome, info.description.taRoi)
-          runFutureProcessOnUI(broadcast(currentGroup, desc, response.tx, received = Satoshi(0L), info.sentSat, response.fee, incoming = 0), onFail) {
+          runFutureProcessOnUI(broadcast(currentGroup, desc, response.tx, received = Satoshi(0L), sentAmount, response.fee, incoming = 0), onFail) {
             case None => currentGroup.txDataBag.updDescription(info.description.withNewOrderCond(rbfBumpOrder.copy(order = Long.MaxValue).asSome), info.txid)
             case Some(error) => cleanFailedBtcBroadcast(currentGroup, info, response.tx.txid.toHex, error.message)
           }
@@ -361,7 +363,8 @@ class MainActivity extends BaseActivity with MnemonicActivity with ExternalDataC
           val desc = CoinDescription(accountAddress :: Nil, label = None, currentGroup.netId, rbfBumpOrder.asSome, cpfpBy = None, cpfpOf = None, rbfParams.asSome)
           alert.dismiss
 
-          runFutureProcessOnUI(broadcast(currentGroup, desc, response.tx, info.sentSat - response.fee, sent = 0L.sat, response.fee, incoming = 1), onFail) {
+          // This spends the same inputs, so we get back everything a canceled tx took (sent amount and its fee) minus a new fee
+          runFutureProcessOnUI(broadcast(currentGroup, desc, response.tx, info.sentSat + info.feeSat - response.fee, sent = 0L.sat, response.fee, incoming = 1), onFail) {
             case None => currentGroup.txDataBag.updDescription(info.description.withNewOrderCond(rbfBumpOrder.copy(order = Long.MaxValue).asSome), info.txid)
             case Some(error) => cleanFailedBtcBroadcast(currentGroup, info, response.tx.txid.toHex, error.message)
           }
