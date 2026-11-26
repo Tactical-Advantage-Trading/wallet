@@ -47,7 +47,8 @@ class SidechainHashSearch(searchSet: Set[Int], electrum: Electrum) extends FSM[E
       stay
 
     case Event(ChainSyncEnded(oldHeight, chain), data: Waiting) if chain.height > data.scanFrom(oldHeight) =>
-      val data1 = Synching(sidesLeft = searchSet, data.state, chain, stopHeight = data.scanFrom(oldHeight) max chain.height - 72)
+      val stopHeight = data.scanFrom(oldHeight) max chain.height - 72 max chain.bestchain.head.height
+      val data1 = Synching(sidesLeft = searchSet, data.state, chain, stopHeight)
       goto(SYNCING) using data1 sending chain.height
   }
 
