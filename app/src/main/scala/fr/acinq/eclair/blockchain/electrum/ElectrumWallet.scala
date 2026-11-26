@@ -236,9 +236,9 @@ class Electrum(val params: WalletParameters, val chainHash: ByteVector32, sysNam
       case Some(delta) if delta.spentUtxos.isEmpty || !transaction.txIn.forall(delta.spendsInput) =>
         RBFResponse(FOREIGN_INPUTS.asLeft)
 
-      // We sent ALL our funds from given wallets to a single address which does not belong to us
-      case Some(delta) if transaction.txOut.size == 1 && tx1.txOut.nonEmpty && usedDatas.flatMap(_.utxos).isEmpty =>
-        RBFResponse(spendAll(tx1.txOut.head.publicKeyScript, Map.empty, delta.spentUtxos, rate, OPT_IN_FULL_RBF).asRight)
+      // We sent ALL our funds from given wallets to a single address which does not belong to us, and may have arbitrary many OP_RETURN following
+      case Some(delta) if myOutputs.isEmpty && tx1.txOut.nonEmpty && tx1.txOut.tail.forall(_.amount == 0L.sat) && usedDatas.flatMap(_.utxos).isEmpty =>
+        RBFResponse(spendAll(tx1.txOut.head.publicKeyScript, Map.empty, delta.spentUtxos, rate, OPT_IN_FULL_RBF, tx1.txOut.tail.toList).asRight)
 
       case Some(delta) =>
         val leftUtxos = usedDatas.flatMap(_.utxos).filterNot(_.item.txHash == transaction.txid)
