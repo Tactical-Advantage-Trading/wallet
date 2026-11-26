@@ -17,10 +17,14 @@ object SidechainHashSearch {
   case class HashFound(sideNum: Int, sideHash: ByteVector32)
 
   sealed trait Data
-  case class Waiting(state: SideChainNum2Info) extends Data
+  case class Waiting(state: SideChainNum2Info, resumeFrom: Option[Int] = None) extends Data {
+    def scanFrom(oldHeight: Int): Int = resumeFrom.fold(oldHeight)(_ min oldHeight)
+  }
+
   case class Synching(sidesLeft: Set[Int], state: SideChainNum2Info, blockchain: Blockchain, stopHeight: Int,
                       newSyncEnded: Option[ChainSyncEnded] = None, txids: Map[ByteVector32, Int] = Map.empty) extends Data {
     def withTxid(msg: ElectrumClient.GetTransactionIdFromPositionResponse): Synching = copy(txids = Map(msg.txid -> msg.height) ++ txids)
+    def interrupted: Waiting = Waiting(state, stopHeight.asSome)
   }
 
   private val singleEntryCodec = int32 ~ (int32 ~ bytes32)
@@ -38,12 +42,12 @@ class SidechainHashSearch(searchSet: Set[Int], electrum: Electrum) extends FSM[E
   }
 
   when(WAITING_TIP) {
-    case Event(ChainSyncEnded(oldHeight, chain), data: Waiting) if chain.height == oldHeight =>
+    case Event(ChainSyncEnded(oldHeight, chain), data: Waiting) if chain.height == data.scanFrom(oldHeight) =>
       data.state.mapValues(_._2).map(HashFound.tupled).foreach(context.system.eventStream.publish)
       stay
 
-    case Event(ChainSyncEnded(oldHeight, chain), data: Waiting) if chain.height > oldHeight =>
-      val data1 = Synching(sidesLeft = searchSet, data.state, chain, stopHeight = oldHeight max chain.height - 72)
+    case Event(ChainSyncEnded(oldHeight, chain), data: Waiting) if chain.height > data.scanFrom(oldHeight) =>
+      val data1 = Synching(sidesLeft = searchSet, data.state, chain, stopHeight = data.scanFrom(oldHeight) max chain.height - 72)
       goto(SYNCING) using data1 sending chain.height
   }
 
@@ -62,8 +66,11 @@ class SidechainHashSearch(searchSet: Set[Int], electrum: Electrum) extends FSM[E
           stay using data.withTxid(msg)
       } getOrElse {
         // Not much we can do, hope it will resolve with a different peer
-        goto(WAITING_TIP) using Waiting(data.state) replying PoisonPill
+        goto(WAITING_TIP) using data.interrupted replying PoisonPill
       }
+
+    case Event(_: ElectrumClient.ServerError, data: Synching) =>
+      goto(WAITING_TIP) using data.interrupted replying PoisonPill
 
     case Event(msg: ElectrumClient.GetTransactionResponse, data: Synching) =>
       data.txids.get(msg.tx.txid) map { l1Height =>
@@ -76,7 +83,7 @@ class SidechainHashSearch(searchSet: Set[Int], electrum: Electrum) extends FSM[E
       } getOrElse stay
 
     case Event(StateTimeout, data: Synching) =>
-      goto(WAITING_TIP) using Waiting(data.state)
+      goto(WAITING_TIP) using data.interrupted
   }
 
   whenUnhandled {
@@ -85,7 +92,7 @@ class SidechainHashSearch(searchSet: Set[Int], electrum: Electrum) extends FSM[E
       stay using data.copy(newSyncEnded = ChainSyncEnded(oldHeight1, chain).asSome)
 
     case Event(ElectrumClient.ElectrumDisconnected, data: Synching) =>
-      goto(WAITING_TIP) using Waiting(data.state)
+      goto(WAITING_TIP) using data.interrupted
 
     case Event(ChainReorganized, _) =>
       electrum.params.dataDb.putSideHashes(Map.empty)

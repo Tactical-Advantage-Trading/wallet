@@ -1,7 +1,7 @@
 package trading.tacticaladvantage.sqlite
 
 import fr.acinq.bitcoin.BlockHeader
-import fr.acinq.eclair.blockchain.electrum.{SidechainBundleSearch, SidechainHashSearch}
+import fr.acinq.eclair.blockchain.electrum.SidechainHashSearch
 import scodec.bits.ByteVector
 import spray.json._
 import trading.tacticaladvantage.MasterKeys.walletSecretCodec
@@ -53,10 +53,6 @@ class SQLiteData(val db: DBInterface) {
   def tryGetSideHashes: Try[SidechainHashSearch.SideChainNum2Info] = tryGet(LABEL_ECX_SIDE_HASHES).map(raw => SidechainHashSearch.codec.decode(raw.toBitVector).require.value)
 
   // Watched sidechain withdrawal bundles
-
-  def putSideBundles(data: SidechainBundleSearch.Bundles): Unit = put(LABEL_ECX_SIDE_BUNDLES, SidechainBundleSearch.codec.encode(data).require.toByteArray)
-
-  def tryGetSideBundles: Try[SidechainBundleSearch.Bundles] = tryGet(LABEL_ECX_SIDE_BUNDLES).map(raw => SidechainBundleSearch.codec.decode(raw.toBitVector).require.value)
 
   // Fiat rates, fee rates
 
