@@ -279,6 +279,10 @@
     <string name="settings_view_revocery_phrase_ext">Estas palavras permitem recuperar o saldo da sua carteira em qualquer dispositivo, por favor mantenha-as sempre em segredo!</string>
     <string name="settings_view_revocery_phrase">Ver a frase de recuperação BIP39</string>
     <string name="settings_stats">Estatísticas de uso</string>
+    <string name="settings_export_state">Exportar o estado da carteira</string>
+    <string name="settings_export_state_info">Todos os dados locais da carteira para depuração, criptografados com sua frase de recuperação</string>
+    <string name="settings_export_state_warning">O arquivo contém seu histórico de transações e pagamentos, os estados dos canais e as configurações do aplicativo. Ele é criptografado com sua frase de recuperação: nunca envie a frase junto com o arquivo.</string>
+    <string name="settings_export_state_done">Estado da carteira exportado</string>
 
     <string name="settings_backup_location">Onde armazenar o backup local</string>
     <string name="settings_backup_location_too_old">Versão do Android muito antiga para selecionar diretório</string>

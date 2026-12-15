@@ -10,7 +10,7 @@ import finance.valet.BuildConfig.{VERSION_CODE, VERSION_NAME}
 import finance.valet.Colors._
 import finance.valet.R.string._
 import finance.valet.sheets.{BaseChoiceBottomSheet, PairingData}
-import finance.valet.utils.{LocalBackup, OnListItemClickListener}
+import finance.valet.utils.{LocalBackup, OnListItemClickListener, WalletStateSnapshot}
 import com.google.android.material.snackbar.Snackbar
 import com.guardanis.applock.AppLock
 import fr.acinq.bitcoin.Satoshi
@@ -57,6 +57,7 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
   private[this] val CHOICE_BTC_DENOMINATON_TAG = "choiceBtcDenominationTag"
   private[this] val units = List(SatDenomination, BtcDenomination)
   private[this] final val DIRECTORY_REQUEST_CODE = 113
+  private[this] final val STATE_EXPORT_REQUEST_CODE = 114
 
   override def onResume: Unit = {
     storeLocalBackup.updateView
@@ -131,11 +132,20 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
   }
 
   override def onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent): Unit =
-    if (requestCode == DIRECTORY_REQUEST_CODE && resultCode == Activity.RESULT_OK && resultData != null) {
-      LocalBackup.saveChosenDirectory(me, resultData.getData)
-      storeLocalBackup.updateView
-      backupLocation.updateView
-      WalletApp.backupSaveWorker.replaceWork(true)
+    if (resultCode == Activity.RESULT_OK && resultData != null) requestCode match {
+      case DIRECTORY_REQUEST_CODE =>
+        LocalBackup.saveChosenDirectory(me, resultData.getData)
+        storeLocalBackup.updateView
+        backupLocation.updateView
+        WalletApp.backupSaveWorker.replaceWork(true)
+
+      case STATE_EXPORT_REQUEST_CODE =>
+        val target = resultData.getData
+        runInFutureProcessOnUI(WalletStateSnapshot.writeExport(WalletApp.app, target), onFail) { _ =>
+          WalletApp.app.quickToast(settings_export_state_done)
+        }
+
+      case _ =>
     }
 
   lazy private[this] val chainWallets: SettingsHolder = new SettingsHolder(me) {
@@ -414,6 +424,18 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
     override def updateView: Unit = none
   }
 
+  lazy private[this] val exportState = new SettingsHolder(me) {
+    setVis(isVisible = false, settingsCheck)
+    settingsTitle.setText(settings_export_state)
+    settingsInfo.setText(settings_export_state_info)
+    override def updateView: Unit = none
+
+    view setOnClickListener onButtonTap {
+      val builder = titleBodyAsViewBuilder(null, getString(settings_export_state_warning).asDefView)
+      mkCheckForm(alert => runAnd(alert.dismiss)(WalletStateSnapshot.askTarget(me, STATE_EXPORT_REQUEST_CODE)), none, builder, dialog_ok, dialog_cancel)
+    }
+  }
+
   private def syncChain: Unit = {
     LNParams.chainWallets.forceResync
     WalletApp.app.quickToast(settings_sync_started)
@@ -468,6 +490,7 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
     settingsContainer.addView(hideZeroOutputs.view)
     settingsContainer.addView(viewCode.view)
     settingsContainer.addView(viewStat.view)
+    settingsContainer.addView(exportState.view)
     settingsContainer.addView(links.view)
   }
 }

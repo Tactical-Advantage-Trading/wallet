@@ -275,6 +275,10 @@
     <string name="settings_view_revocery_phrase_ext">Estas palabras permiten restaurar el saldo de la billetera en cualquier dispositivo, por favor mantenlas en secreto en todo momento!</string>
     <string name="settings_view_revocery_phrase">Ver la frase de recuperación BIP39</string>
     <string name="settings_stats">Estadísticas de uso</string>
+    <string name="settings_export_state">Exportar el estado de la billetera</string>
+    <string name="settings_export_state_info">Todos los datos locales de la billetera para depuración, cifrados con su frase de recuperación</string>
+    <string name="settings_export_state_warning">El archivo contiene su historial de transacciones y pagos, el estado de los canales y la configuración de la aplicación. Está cifrado con su frase de recuperación: nunca envíe la frase junto con el archivo.</string>
+    <string name="settings_export_state_done">Estado de la billetera exportado</string>
 
     <string name="settings_backup_location">Dónde almacenar la copia de seguridad local</string>
     <string name="settings_backup_location_too_old">La versión de Android es demasiado antigua para seleccionar el directorio</string>

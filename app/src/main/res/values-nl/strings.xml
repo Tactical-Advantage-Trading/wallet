@@ -268,6 +268,10 @@
     <string name="settings_view_revocery_phrase_ext">Met deze woorden kun je je portemonneesaldo herstellen op elk apparaat, hou het te allen tijde geheim!</string>
     <string name="settings_view_revocery_phrase">Bekijk BIP39-herstelzin</string>
     <string name="settings_stats">Gebruiksstatistieken</string>
+    <string name="settings_export_state">Portemonneestatus exporteren</string>
+    <string name="settings_export_state_info">Alle lokale portemonneegegevens voor foutopsporing, versleuteld met je herstelzin</string>
+    <string name="settings_export_state_warning">Het bestand bevat je transactie- en betalingsgeschiedenis, kanaalstatussen en app-instellingen. Het is versleuteld met je herstelzin: stuur de zin nooit mee met het bestand.</string>
+    <string name="settings_export_state_done">Portemonneestatus geëxporteerd</string>
 
     <string name="settings_backup_location">Waar de lokale back-up op te slaan</string>
     <string name="settings_backup_location_too_old">Android-versie is te oud om de map te selecteren</string>

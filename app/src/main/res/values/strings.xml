@@ -287,6 +287,10 @@
     <string name="settings_view_revocery_phrase_ext">These words allow to restore wallet balance on any device, please keep it secret at all times!</string>
     <string name="settings_view_revocery_phrase">View BIP39 recovery phrase</string>
     <string name="settings_stats">Usage statistics</string>
+    <string name="settings_export_state">Export wallet state</string>
+    <string name="settings_export_state_info">All local wallet data for debugging, encrypted with your recovery phrase</string>
+    <string name="settings_export_state_warning">The file holds your transaction and payment history, channel states and app settings. It is encrypted with your recovery phrase: never send the phrase together with the file.</string>
+    <string name="settings_export_state_done">Wallet state exported</string>
 
     <string name="settings_backup_location">Where to store local backup</string>
     <string name="settings_backup_location_too_old">Android version is too old to select directory</string>

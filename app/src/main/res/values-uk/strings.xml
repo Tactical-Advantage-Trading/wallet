@@ -237,6 +237,10 @@
     <string name="settings_view_revocery_phrase_ext">Ці слова дозволяють відновити баланс гаманця на будь-якому пристрої. Будь ласка, завжди тримайте їх в секреті!</string>
     <string name="settings_view_revocery_phrase">Переглянути BIP39-фразу гаманця</string>
     <string name="settings_stats">Статистика використання</string>
+    <string name="settings_export_state">Експорт стану гаманця</string>
+    <string name="settings_export_state_info">Усі локальні дані гаманця для налагодження, зашифровані фразою відновлення</string>
+    <string name="settings_export_state_warning">Файл містить історію транзакцій і платежів, стани каналів і налаштування застосунку. Він зашифрований вашою фразою відновлення: ніколи не надсилайте фразу разом із файлом.</string>
+    <string name="settings_export_state_done">Стан гаманця експортовано</string>
     <string name="settings_backup_location">Де зберігати локальну резервну копію</string>
     <string name="settings_backup_location_too_old">Версія Android надто стара для вибору папки</string>
     <string name="settings_choose_directory">Виберіть папку</string>

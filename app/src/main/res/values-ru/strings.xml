@@ -279,6 +279,10 @@
     <string name="settings_view_revocery_phrase_ext">Эти слова позволяют вам восстановить кошелек со средствами на любом устройстве, пожалуйста, все время храните их в тайне!</string>
     <string name="settings_view_revocery_phrase">Просмотреть фразу восстановления BIP39</string>
     <string name="settings_stats">Статистика использования</string>
+    <string name="settings_export_state">Экспорт состояния кошелька</string>
+    <string name="settings_export_state_info">Все локальные данные кошелька для отладки, зашифрованные фразой восстановления</string>
+    <string name="settings_export_state_warning">Файл содержит историю транзакций и платежей, состояния каналов и настройки приложения. Он зашифрован вашей фразой восстановления: никогда не отправляйте фразу вместе с файлом.</string>
+    <string name="settings_export_state_done">Состояние кошелька экспортировано</string>
 
     <string name="settings_backup_location">Место хранения локальной резервной копии</string>
     <string name="settings_backup_location_too_old">Версия Android слишком стара для выбора директории</string>
