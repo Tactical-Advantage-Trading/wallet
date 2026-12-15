@@ -285,6 +285,7 @@
     <string name="settings_export_state_done">Estado da carteira exportado</string>
     <string name="settings_export_state_running">Exportando…</string>
     <string name="settings_export_state_failed">Não foi possível exportar o estado da carteira: %1$s</string>
+    <string name="error_no_document_picker">Não há nenhum aplicativo para escolher um arquivo neste dispositivo</string>
 
     <string name="settings_backup_location">Onde armazenar o backup local</string>
     <string name="settings_backup_location_too_old">Versão do Android muito antiga para selecionar diretório</string>

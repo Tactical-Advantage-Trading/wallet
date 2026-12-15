@@ -4,7 +4,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.{Date, Locale, TimeZone}
 
-import android.content.{Context, Intent}
+import android.content.{ActivityNotFoundException, Context, Intent}
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.os.Build
@@ -34,11 +34,18 @@ object WalletStateSnapshot {
   def askTarget(activity: AppCompatActivity, requestCode: Int): Unit = {
     val intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
     intent.setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, fileName)
-    activity.startActivityForResult(Intent.createChooser(intent, activity getString R.string.settings_export_state), requestCode)
+    // SAF intents go to the system picker directly, a chooser around them may lose the picked uri
+    try activity.startActivityForResult(intent, requestCode) catch {
+      case _: ActivityNotFoundException => WalletApp.app.quickToast(R.string.error_no_document_picker)
+    }
   }
+
+  // Outlives the settings screen, which may be recreated while an export runs
+  @volatile var isRunning: Boolean = false
 
   // A Future never completes on a fatal error such as OOM, the user would wait for a result forever
   def writeExport(context: Context, target: Uri): Unit = try {
+    isRunning = true
     val export = WalletStateExport.encrypt(collect(context), LNParams.secret.seed).toArray
     // The target may be an existing file the user chose to overwrite: it is only removed once we started to replace it
     val resolver = context.getContentResolver
@@ -52,6 +59,8 @@ object WalletStateSnapshot {
     }
   } catch {
     case error: Throwable => throw if (NonFatal(error)) error else new RuntimeException(error)
+  } finally {
+    isRunning = false
   }
 
   // One export at a time, so the work directory is ours alone: copies left there by a crashed export are wiped first

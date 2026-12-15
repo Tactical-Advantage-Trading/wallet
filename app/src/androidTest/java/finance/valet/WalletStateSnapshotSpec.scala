@@ -30,6 +30,8 @@ class WalletStateSnapshotSpec {
     val workDir = new File(WalletApp.app.getCacheDir, dbName)
     workDir.mkdirs
     val snapshot = WalletStateSnapshot.snapshot(WalletApp.app, misc, misc.getDatabaseName, workDir)(WalletStateSnapshot.dropSecret)
+    // Android SQLite is built with secure_delete, so this pins dropSecret; the VACUUM after it covers builds without
+    // secure_delete, where a deleted record stays in free pages, it can not be switched off for the copy from here
     assertFalse(snapshot containsSlice secret)
 
     val exported = new File(workDir, "exported.db")

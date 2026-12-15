@@ -68,7 +68,7 @@ def write_files(files, out_dir):
                 f.write(content)
     except BaseException:
         # A half-written directory would pass for a complete export
-        shutil.rmtree(out_dir, ignore_errors=True)
+        shutil.rmtree(out_dir)
         raise
 
 

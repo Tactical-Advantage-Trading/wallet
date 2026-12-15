@@ -281,6 +281,7 @@
     <string name="settings_export_state_done">Estado de la billetera exportado</string>
     <string name="settings_export_state_running">Exportando…</string>
     <string name="settings_export_state_failed">No se pudo exportar el estado de la billetera: %1$s</string>
+    <string name="error_no_document_picker">No hay ninguna aplicación para elegir un archivo en este dispositivo</string>
 
     <string name="settings_backup_location">Dónde almacenar la copia de seguridad local</string>
     <string name="settings_backup_location_too_old">La versión de Android es demasiado antigua para seleccionar el directorio</string>

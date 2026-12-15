@@ -274,6 +274,7 @@
     <string name="settings_export_state_done">Portemonneestatus geëxporteerd</string>
     <string name="settings_export_state_running">Bezig met exporteren…</string>
     <string name="settings_export_state_failed">Kon de portemonneestatus niet exporteren: %1$s</string>
+    <string name="error_no_document_picker">Er is geen app om een bestand te kiezen op dit apparaat</string>
 
     <string name="settings_backup_location">Waar de lokale back-up op te slaan</string>
     <string name="settings_backup_location_too_old">Android-versie is te oud om de map te selecteren</string>

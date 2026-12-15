@@ -293,6 +293,7 @@
     <string name="settings_export_state_done">Wallet state exported</string>
     <string name="settings_export_state_running">Exporting…</string>
     <string name="settings_export_state_failed">Could not export wallet state: %1$s</string>
+    <string name="error_no_document_picker">No app to pick a file is available on this device</string>
 
     <string name="settings_backup_location">Where to store local backup</string>
     <string name="settings_backup_location_too_old">Android version is too old to select directory</string>

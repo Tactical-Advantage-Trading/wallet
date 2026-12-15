@@ -285,6 +285,7 @@
     <string name="settings_export_state_done">Состояние кошелька экспортировано</string>
     <string name="settings_export_state_running">Экспорт…</string>
     <string name="settings_export_state_failed">Не удалось экспортировать состояние кошелька: %1$s</string>
+    <string name="error_no_document_picker">На этом устройстве нет приложения для выбора файла</string>
 
     <string name="settings_backup_location">Место хранения локальной резервной копии</string>
     <string name="settings_backup_location_too_old">Версия Android слишком стара для выбора директории</string>

@@ -72,6 +72,7 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
     useBiometric.updateView
     enforceTor.updateView
     hideZeroOutputs.updateView
+    exportState.updateView
     super.onResume
   }
 
@@ -435,16 +436,17 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
   lazy private[this] val exportState = new SettingsHolder(me) {
     setVis(isVisible = false, settingsCheck)
     settingsTitle.setText(settings_export_state)
-    settingsInfo.setText(settings_export_state_info)
-    override def updateView: Unit = none
+    override def updateView: Unit = setExportRunning(WalletStateSnapshot.isRunning)
 
     view setOnClickListener onButtonTap {
-      val builder = titleBodyAsViewBuilder(null, getString(settings_export_state_warning).asDefView)
-      mkCheckForm(alert => runAnd(alert.dismiss)(WalletStateSnapshot.askTarget(me, STATE_EXPORT_REQUEST_CODE)), none, builder, dialog_ok, dialog_cancel)
+      if (WalletStateSnapshot.isRunning) WalletApp.app.quickToast(settings_export_state_running) else {
+        val builder = titleBodyAsViewBuilder(null, getString(settings_export_state_warning).asDefView)
+        mkCheckForm(alert => runAnd(alert.dismiss)(WalletStateSnapshot.askTarget(me, STATE_EXPORT_REQUEST_CODE)), none, builder, dialog_ok, dialog_cancel)
+      }
     }
   }
 
-  // An export takes a while on a big wallet, a second tap must not start another one meanwhile
+  // An export takes a while on a big wallet, the row shows that it runs
   private def setExportRunning(running: Boolean): Unit = {
     exportState.settingsInfo.setText(if (running) settings_export_state_running else settings_export_state_info)
     exportState.view.setEnabled(!running)

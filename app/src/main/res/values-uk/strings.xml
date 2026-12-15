@@ -243,6 +243,7 @@
     <string name="settings_export_state_done">Стан гаманця експортовано</string>
     <string name="settings_export_state_running">Експорт…</string>
     <string name="settings_export_state_failed">Не вдалося експортувати стан гаманця: %1$s</string>
+    <string name="error_no_document_picker">На цьому пристрої немає застосунку для вибору файлу</string>
     <string name="settings_backup_location">Де зберігати локальну резервну копію</string>
     <string name="settings_backup_location_too_old">Версія Android надто стара для вибору папки</string>
     <string name="settings_choose_directory">Виберіть папку</string>
