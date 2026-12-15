@@ -239,7 +239,7 @@
     <string name="settings_stats">Статистика використання</string>
     <string name="settings_export_state">Експорт стану гаманця</string>
     <string name="settings_export_state_info">Усі локальні дані гаманця для налагодження, зашифровані фразою відновлення</string>
-    <string name="settings_export_state_warning">Файл містить історію транзакцій і платежів, стани каналів і налаштування застосунку. Він зашифрований вашою фразою відновлення: ніколи не надсилайте фразу разом із файлом.</string>
+    <string name="settings_export_state_warning">Файл містить історію транзакцій і платежів, стани каналів з їхніми приватними ключами та налаштування застосунку. Він зашифрований вашою фразою відновлення. Щоб допомогти вам, нікому не потрібна ваша фраза, зокрема розробникам Valet: ніколи нікому її не повідомляйте.</string>
     <string name="settings_export_state_done">Стан гаманця експортовано</string>
     <string name="settings_backup_location">Де зберігати локальну резервну копію</string>
     <string name="settings_backup_location_too_old">Версія Android надто стара для вибору папки</string>

@@ -289,7 +289,7 @@
     <string name="settings_stats">Usage statistics</string>
     <string name="settings_export_state">Export wallet state</string>
     <string name="settings_export_state_info">All local wallet data for debugging, encrypted with your recovery phrase</string>
-    <string name="settings_export_state_warning">The file holds your transaction and payment history, channel states and app settings. It is encrypted with your recovery phrase: never send the phrase together with the file.</string>
+    <string name="settings_export_state_warning">The file holds your transaction and payment history, channel states with their private keys, and app settings. It is encrypted with your recovery phrase. Nobody needs your phrase to help you, Valet developers included: never share it with anyone.</string>
     <string name="settings_export_state_done">Wallet state exported</string>
 
     <string name="settings_backup_location">Where to store local backup</string>

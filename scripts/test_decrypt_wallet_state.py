@@ -94,12 +94,13 @@ class MainTest(unittest.TestCase):
             export = os.path.join(tmp, "valet-state.bin")
             with open(export, "wb") as f:
                 f.write(REFERENCE_EXPORT)
-            code, stdout, _ = self.run_main([export], MNEMONIC + "\n")
+            code, stdout, stderr = self.run_main([export], MNEMONIC + "\n")
             self.assertEqual(0, code)
             with open(os.path.join(tmp, "valet-state.bin.d", "misc.db"), "rb") as f:
                 self.assertEqual(REFERENCE_FILES["misc.db"], f.read())
             self.assertIn("meta.json", stdout)
             self.assertNotIn("abandon", stdout)
+            self.assertIn("private keys", stderr)
 
     def test_wrong_phrase_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -111,6 +112,17 @@ class MainTest(unittest.TestCase):
             self.assertEqual(1, code)
             self.assertIn("recovery phrase", stderr)
             self.assertFalse(os.path.exists(out))
+
+    def test_existing_output_is_refused_before_asking_for_phrase(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            export = os.path.join(tmp, "valet-state.bin")
+            with open(export, "wb") as f:
+                f.write(REFERENCE_EXPORT)
+            with mock.patch.object(dws, "read_mnemonic") as read_mnemonic:
+                code, _, stderr = self.run_main([export, "-o", tmp], "")
+            self.assertEqual(1, code)
+            self.assertIn("already exists", stderr)
+            read_mnemonic.assert_not_called()
 
 
 if __name__ == "__main__":

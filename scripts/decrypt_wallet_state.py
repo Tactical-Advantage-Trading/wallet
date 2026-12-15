@@ -25,6 +25,9 @@ HEADER = b"VLST\x01"
 NONCE_LENGTH = 12
 KEY_LABEL = b"valet-wallet-state-export"
 
+KEYS_WARNING = ("essential.db holds channel private keys: anyone who gets the file or a channel row can take "
+                "channel funds. Never share it whole, and never share your recovery phrase.")
+
 
 class DecryptionError(Exception):
     pass
@@ -75,6 +78,9 @@ def main(argv=None):
     parser.add_argument("-o", "--output", help="directory to create, default: <export>.d")
     args = parser.parse_args(argv)
     out_dir = args.output or args.export + ".d"
+    if os.path.exists(out_dir):
+        print(f"error: {out_dir} already exists", file=sys.stderr)
+        return 1
 
     with open(args.export, "rb") as f:
         blob = f.read()
@@ -87,6 +93,7 @@ def main(argv=None):
 
     for name, content in sorted(files.items()):
         print(f"{os.path.join(out_dir, name)}  {len(content)} bytes")
+    print(f"warning: {KEYS_WARNING}", file=sys.stderr)
     return 0
 
 

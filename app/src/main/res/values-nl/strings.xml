@@ -270,7 +270,7 @@
     <string name="settings_stats">Gebruiksstatistieken</string>
     <string name="settings_export_state">Portemonneestatus exporteren</string>
     <string name="settings_export_state_info">Alle lokale portemonneegegevens voor foutopsporing, versleuteld met je herstelzin</string>
-    <string name="settings_export_state_warning">Het bestand bevat je transactie- en betalingsgeschiedenis, kanaalstatussen en app-instellingen. Het is versleuteld met je herstelzin: stuur de zin nooit mee met het bestand.</string>
+    <string name="settings_export_state_warning">Het bestand bevat je transactie- en betalingsgeschiedenis, kanaalstatussen met hun privésleutels en app-instellingen. Het is versleuteld met je herstelzin. Niemand heeft je zin nodig om je te helpen, ook de ontwikkelaars van Valet niet: deel hem nooit met iemand.</string>
     <string name="settings_export_state_done">Portemonneestatus geëxporteerd</string>
 
     <string name="settings_backup_location">Waar de lokale back-up op te slaan</string>

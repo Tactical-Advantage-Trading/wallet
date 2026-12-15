@@ -2,7 +2,7 @@ package finance.valet.utils
 
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.{Date, Locale, TimeZone, UUID}
+import java.util.{Date, Locale, TimeZone}
 
 import android.content.{Context, Intent}
 import android.database.sqlite.SQLiteDatabase
@@ -20,6 +20,7 @@ import spray.json._
 
 import scala.collection.JavaConverters._
 import scala.util.Try
+import scala.util.control.NonFatal
 
 // Gathers the local wallet state into a WalletStateExport for debugging. The graph database is left out:
 // it is public gossip, large and resyncable. The wallet secret record is removed from the misc database copy.
@@ -46,13 +47,15 @@ object WalletStateSnapshot {
       case error: Throwable =>
         // Do not leave an empty or partial document behind
         Try(DocumentsContract.deleteDocument(resolver, target))
-        throw error
+        // A Future never completes on a fatal error such as OOM, the user would wait for a result forever
+        throw if (NonFatal(error)) error else new RuntimeException(error)
     }
   }
 
-  def collect(context: Context): Map[String, ByteVector] = {
-    // A directory per call: two exports started at once must not share their copies
-    val workDir = new File(context.getCacheDir, s"state-export-${UUID.randomUUID}")
+  // One export at a time, so the work directory is ours alone: copies left there by a crashed export are wiped first
+  def collect(context: Context): Map[String, ByteVector] = synchronized {
+    val workDir = new File(context.getCacheDir, "state-export")
+    deleteTree(workDir)
     require(workDir.mkdirs, s"Could not create $workDir")
 
     try Map(
