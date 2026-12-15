@@ -124,6 +124,24 @@ class MainTest(unittest.TestCase):
             self.assertIn("already exists", stderr)
             read_mnemonic.assert_not_called()
 
+    def test_missing_export_is_a_clean_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, stderr = self.run_main([os.path.join(tmp, "absent.bin")], MNEMONIC)
+            self.assertEqual(1, code)
+            self.assertIn("absent.bin", stderr)
+
+    def test_failed_write_leaves_no_partial_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            export = os.path.join(tmp, "valet-state.bin")
+            with open(export, "wb") as f:
+                f.write(REFERENCE_EXPORT)
+            out = os.path.join(tmp, "out")
+            with mock.patch.object(dws.os, "fdopen", side_effect=OSError(28, "No space left on device")):
+                code, _, stderr = self.run_main([export, "-o", out], MNEMONIC)
+            self.assertEqual(1, code)
+            self.assertIn("No space left", stderr)
+            self.assertFalse(os.path.exists(out))
+
 
 if __name__ == "__main__":
     unittest.main()

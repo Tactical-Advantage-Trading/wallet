@@ -283,6 +283,8 @@
     <string name="settings_export_state_info">Todos os dados locais da carteira para depuração, criptografados com sua frase de recuperação</string>
     <string name="settings_export_state_warning">O arquivo contém seu histórico de transações e pagamentos, os estados dos canais com suas chaves privadas e as configurações do aplicativo. Ele é criptografado com sua frase de recuperação. Ninguém precisa da sua frase para ajudar você, nem os desenvolvedores do Valet: nunca a compartilhe com ninguém.</string>
     <string name="settings_export_state_done">Estado da carteira exportado</string>
+    <string name="settings_export_state_running">Exportando…</string>
+    <string name="settings_export_state_failed">Não foi possível exportar o estado da carteira: %1$s</string>
 
     <string name="settings_backup_location">Onde armazenar o backup local</string>
     <string name="settings_backup_location_too_old">Versão do Android muito antiga para selecionar diretório</string>

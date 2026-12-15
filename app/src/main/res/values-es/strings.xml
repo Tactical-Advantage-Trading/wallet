@@ -276,9 +276,11 @@
     <string name="settings_view_revocery_phrase">Ver la frase de recuperación BIP39</string>
     <string name="settings_stats">Estadísticas de uso</string>
     <string name="settings_export_state">Exportar el estado de la billetera</string>
-    <string name="settings_export_state_info">Todos los datos locales de la billetera para depuración, cifrados con su frase de recuperación</string>
-    <string name="settings_export_state_warning">El archivo contiene su historial de transacciones y pagos, el estado de los canales con sus claves privadas y la configuración de la aplicación. Está cifrado con su frase de recuperación. Nadie necesita su frase para ayudarle, tampoco los desarrolladores de Valet: nunca la comparta con nadie.</string>
+    <string name="settings_export_state_info">Todos los datos locales de la billetera para depuración, cifrados con tu frase de recuperación</string>
+    <string name="settings_export_state_warning">El archivo contiene tu historial de transacciones y pagos, el estado de los canales con sus claves privadas y la configuración de la aplicación. Está cifrado con tu frase de recuperación. Nadie necesita tu frase para ayudarte, tampoco los desarrolladores de Valet: nunca la compartas con nadie.</string>
     <string name="settings_export_state_done">Estado de la billetera exportado</string>
+    <string name="settings_export_state_running">Exportando…</string>
+    <string name="settings_export_state_failed">No se pudo exportar el estado de la billetera: %1$s</string>
 
     <string name="settings_backup_location">Dónde almacenar la copia de seguridad local</string>
     <string name="settings_backup_location_too_old">La versión de Android es demasiado antigua para seleccionar el directorio</string>

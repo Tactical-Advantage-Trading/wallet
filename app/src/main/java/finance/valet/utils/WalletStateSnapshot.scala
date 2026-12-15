@@ -11,7 +11,7 @@ import android.os.Build
 import android.provider.DocumentsContract
 import androidx.appcompat.app.AppCompatActivity
 import com.google.common.io.Files
-import finance.valet.{BuildConfig, WalletApp}
+import finance.valet.{BuildConfig, R, WalletApp}
 import immortan.LNParams
 import immortan.crypto.WalletStateExport
 import immortan.sqlite.{DBInterface, DataTable, SQLiteData}
@@ -34,22 +34,24 @@ object WalletStateSnapshot {
   def askTarget(activity: AppCompatActivity, requestCode: Int): Unit = {
     val intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
     intent.setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, fileName)
-    activity.startActivityForResult(intent, requestCode)
+    activity.startActivityForResult(Intent.createChooser(intent, activity getString R.string.settings_export_state), requestCode)
   }
 
-  def writeExport(context: Context, target: Uri): Unit = {
+  // A Future never completes on a fatal error such as OOM, the user would wait for a result forever
+  def writeExport(context: Context, target: Uri): Unit = try {
+    val export = WalletStateExport.encrypt(collect(context), LNParams.secret.seed).toArray
+    // The target may be an existing file the user chose to overwrite: it is only removed once we started to replace it
     val resolver = context.getContentResolver
-    try {
-      val export = WalletStateExport.encrypt(collect(context), LNParams.secret.seed)
-      val stream = resolver.openOutputStream(target, "wt")
-      try stream.write(export.toArray) finally stream.close
-    } catch {
+    val stream = resolver.openOutputStream(target, "wt")
+    // A provider may commit on close, so a failing close means a broken document too
+    try { stream.write(export); stream.close } catch {
       case error: Throwable =>
-        // Do not leave an empty or partial document behind
+        Try(stream.close)
         Try(DocumentsContract.deleteDocument(resolver, target))
-        // A Future never completes on a fatal error such as OOM, the user would wait for a result forever
-        throw if (NonFatal(error)) error else new RuntimeException(error)
+        throw error
     }
+  } catch {
+    case error: Throwable => throw if (NonFatal(error)) error else new RuntimeException(error)
   }
 
   // One export at a time, so the work directory is ours alone: copies left there by a crashed export are wiped first
@@ -66,7 +68,7 @@ object WalletStateSnapshot {
   }
 
   // The result is a single self-contained SQLite file, readable by any sqlite3 without its WAL
-  private def snapshot(context: Context, db: DBInterface, dbFileName: String, workDir: File)(sanitize: SQLiteDatabase => Unit): ByteVector = {
+  private[valet] def snapshot(context: Context, db: DBInterface, dbFileName: String, workDir: File)(sanitize: SQLiteDatabase => Unit): ByteVector = {
     val source = context.getDatabasePath(dbFileName)
     val copy = new File(workDir, dbFileName)
 
@@ -90,7 +92,7 @@ object WalletStateSnapshot {
     ByteVector.view(Files toByteArray copy)
   }
 
-  private def dropSecret(database: SQLiteDatabase): Unit =
+  private[valet] def dropSecret(database: SQLiteDatabase): Unit =
     for (label <- List(SQLiteData.LABEL_FORMAT, SQLiteData.LABEL_SECRET_ENCRYPTION))
       database.execSQL(DataTable.killSql, Array[AnyRef](label))
 

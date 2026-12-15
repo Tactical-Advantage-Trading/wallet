@@ -141,8 +141,16 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
 
       case STATE_EXPORT_REQUEST_CODE =>
         val target = resultData.getData
-        runInFutureProcessOnUI(WalletStateSnapshot.writeExport(WalletApp.app, target), onFail) { _ =>
+        setExportRunning(running = true)
+
+        def exportFailed(error: Throwable): Unit = {
+          onFail(me getString settings_export_state_failed format WalletApp.app.userFacingError(error))
+          setExportRunning(running = false)
+        }
+
+        runInFutureProcessOnUI(WalletStateSnapshot.writeExport(WalletApp.app, target), exportFailed) { _ =>
           WalletApp.app.quickToast(settings_export_state_done)
+          setExportRunning(running = false)
         }
 
       case _ =>
@@ -434,6 +442,12 @@ class SettingsActivity extends BaseCheckActivity with HasTypicalChainFee with Ch
       val builder = titleBodyAsViewBuilder(null, getString(settings_export_state_warning).asDefView)
       mkCheckForm(alert => runAnd(alert.dismiss)(WalletStateSnapshot.askTarget(me, STATE_EXPORT_REQUEST_CODE)), none, builder, dialog_ok, dialog_cancel)
     }
+  }
+
+  // An export takes a while on a big wallet, a second tap must not start another one meanwhile
+  private def setExportRunning(running: Boolean): Unit = {
+    exportState.settingsInfo.setText(if (running) settings_export_state_running else settings_export_state_info)
+    exportState.view.setEnabled(!running)
   }
 
   private def syncChain: Unit = {

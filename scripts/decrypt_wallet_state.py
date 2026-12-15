@@ -14,6 +14,7 @@ import hashlib
 import hmac
 import io
 import os
+import shutil
 import sys
 import unicodedata
 import zipfile
@@ -60,10 +61,15 @@ def write_files(files, out_dir):
         if name in ("", ".", "..") or os.path.basename(name) != name:
             raise DecryptionError(f"unexpected file name in export: {name!r}")
     os.mkdir(out_dir, 0o700)
-    for name, content in files.items():
-        fd = os.open(os.path.join(out_dir, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(content)
+    try:
+        for name, content in files.items():
+            fd = os.open(os.path.join(out_dir, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(content)
+    except BaseException:
+        # A half-written directory would pass for a complete export
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise
 
 
 def read_mnemonic():
@@ -82,12 +88,12 @@ def main(argv=None):
         print(f"error: {out_dir} already exists", file=sys.stderr)
         return 1
 
-    with open(args.export, "rb") as f:
-        blob = f.read()
     try:
+        with open(args.export, "rb") as f:
+            blob = f.read()
         files = decrypt(blob, seed_from_mnemonic(read_mnemonic()))
         write_files(files, out_dir)
-    except DecryptionError as error:
+    except (DecryptionError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 

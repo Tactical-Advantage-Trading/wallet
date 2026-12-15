@@ -283,6 +283,8 @@
     <string name="settings_export_state_info">Все локальные данные кошелька для отладки, зашифрованные фразой восстановления</string>
     <string name="settings_export_state_warning">Файл содержит историю транзакций и платежей, состояния каналов с их приватными ключами и настройки приложения. Он зашифрован вашей фразой восстановления. Чтобы помочь вам, никому не нужна ваша фраза, в том числе разработчикам Valet: никогда никому её не сообщайте.</string>
     <string name="settings_export_state_done">Состояние кошелька экспортировано</string>
+    <string name="settings_export_state_running">Экспорт…</string>
+    <string name="settings_export_state_failed">Не удалось экспортировать состояние кошелька: %1$s</string>
 
     <string name="settings_backup_location">Место хранения локальной резервной копии</string>
     <string name="settings_backup_location_too_old">Версия Android слишком стара для выбора директории</string>
