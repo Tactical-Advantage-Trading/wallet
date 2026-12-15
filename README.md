@@ -20,6 +20,8 @@ Or download the latest APK from the [Releases Section](https://github.com/standa
 
 Valet project [Roadmap](./ROADMAP.md).
 
+Debugging the wallet: [decrypting a wallet state export](./WALLET_STATE_EXPORT.md).
+
 ## Building from source
 
 ```
